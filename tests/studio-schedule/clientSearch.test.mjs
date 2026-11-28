@@ -4,7 +4,7 @@ import { filterScheduleClients, formatBookingDuration } from "../../lib/scheduli
 
 const clients = [
   { key: "first", clientName: "Jane Sample", clientEmail: "jane@studio.invalid", phone: "780-111-1111" },
-  { key: "second", clientName: "Janet Example", clientEmail: "different@studio.invalid" },
+  { key: "second", clientName: "Janice Example", clientEmail: "different@studio.invalid" },
   { key: "third", clientName: "JANE Sample", clientEmail: "duplicate@studio.invalid" },
   { key: "fourth", clientName: "Élodie", clientEmail: "elodie@studio.invalid" },
 ];

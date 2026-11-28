@@ -209,10 +209,17 @@ service cloud.firestore {
     }
 
     function createsOwnMessage() {
+      let data = request.resource.data;
+      let conversationPath =
+        /databases/$(database)/documents/conversations/$(data.conversationId);
+
       return signedIn()
-        && request.resource.data.clientUid == request.auth.uid
-        && request.resource.data.senderUid == request.auth.uid
-        && request.resource.data.senderRole == "client";
+        && data.clientUid == request.auth.uid
+        && data.senderUid == request.auth.uid
+        && data.senderRole == "client"
+        && data.conversationId is string
+        && exists(conversationPath)
+        && get(conversationPath).data.clientUid == request.auth.uid;
     }
 
     function clientUpdatesOwnConversation() {
@@ -248,7 +255,24 @@ service cloud.firestore {
     }
 
     match /consultRequests/{consultRequestId} {
-      allow create: if createsOwnRecord();
+      allow create: if createsOwnRecord()
+        && request.resource.data.status == "new"
+        && request.resource.data.keys().hasAll([
+          "clientUid", "clientName", "clientEmail", "phone",
+          "instagram", "preferredContactMethod", "preferredArtist",
+          "assignedInbox", "assignedArtistId", "status",
+          "request", "coverUp", "timeline", "readiness",
+          "acknowledgements", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "clientUid", "clientName", "clientEmail", "phone",
+          "instagram", "preferredContactMethod", "preferredArtist",
+          "assignedInbox", "assignedArtistId", "status",
+          "request", "coverUp", "timeline", "readiness",
+          "acknowledgements", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
       allow read: if isAdmin() || ownsRecord();
       allow update: if isAdmin();
       allow delete: if false;
